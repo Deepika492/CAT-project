@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}About the Project | MQIST{% endblock %}
+{% block header_title %}About MQIST Project{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header-title">
+    <h3>Project Overview & Academic Context</h3>
+    <p>Manufacturing Quality Inspection and Machine Status Tracking System</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-header" style="background-color: var(--dark-surface); color: #FFF; border-bottom: none;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <div class="brand-icon-box" style="width: 50px; height: 50px; font-size: 24px;">
+        <i class="fa-solid fa-industry"></i>
+      </div>
+      <div>
+        <h3 style="color: #FFF; font-size: 22px; margin-bottom: 2px;">MQIST</h3>
+        <p style="color: var(--cat-yellow); font-size: 13px; font-weight: 500;">
+          Manufacturing Quality Inspection and Machine Status Tracking System
+        </p>
+      </div>
+    </div>
+    <span class="system-pill" style="background: rgba(255,255,255,0.1); color: var(--cat-yellow); border-color: rgba(255,205,0,0.3);">
+      Academic Project
+    </span>
+  </div>
+
+  <div class="card-body">
+    <!-- Academic Disclaimer Banner -->
+    <div style="background-color: #FEF3C7; border: 1px solid #FDE68A; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px; display: flex; gap: 14px; align-items: flex-start;">
+      <i class="fa-solid fa-graduation-cap" style="color: #B45309; font-size: 24px; margin-top: 2px;"></i>
+      <div>
+        <strong style="color: #92400E; font-size: 14px; display: block; margin-bottom: 4px;">Academic Project Disclaimer</strong>
+        <p style="font-size: 13px; color: #78350F; line-height: 1.5; margin: 0;">
+          This web application is an <strong>independent student academic project</strong> designed and developed by <strong>Deepika R</strong> (B.E. Computer Science and Engineering, R.M.K. Engineering College). It was inspired by real-world manufacturing concepts observed during industrial training at heavy equipment manufacturing facilities (including assembly lines for Skid Steer Loaders and Backhoe Loaders). It is <strong>not</strong> an official Caterpillar application, contains no proprietary data, and does not connect to any real Caterpillar industrial systems or equipment.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2 Column Section: Problem & Objectives -->
+    <div class="dashboard-grid-2col" style="margin-bottom: 20px;">
+      
+      <!-- Problem Addressed -->
+      <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 8px; padding: 20px;">
+        <h4 style="font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-triangle-exclamation" style="color: #DC2626;"></i> Problem Addressed
+        </h4>
+        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px;">
+          In high-volume heavy equipment assembly plants, machines transition through complex sequential workstations (frame welding, engine mounting, hydraulics, electronics, painting, and testing).
+        </p>
+        <ul style="font-size: 13px; color: var(--text-secondary); line-height: 1.7; padding-left: 20px;">
+          <li>Paper-based checksheets create delays in logging quality discrepancies.</li>
+          <li>Lack of real-time visibility on whether a machine is blocked at a quality gate or in rework.</li>
+          <li>Risk of machines proceeding down the line before critical defects (e.g., fastener torque or hydraulic weeps) are rectified and reinspected.</li>
+          <li>Scattered audit history makes root-cause analysis and compliance verification difficult.</li>
+        </ul>
+      </div>
+
+      <!-- Main Objectives -->
+      <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 8px; padding: 20px;">
+        <h4 style="font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-bullseye" style="color: var(--cat-yellow-dark);"></i> Main Objectives
+        </h4>
+        <ul style="font-size: 13px; color: var(--text-secondary); line-height: 1.7; padding-left: 20px;">
+          <li><strong>Digital Quality Gates:</strong> Enforce strict quality audits between assembly stages before allowing a machine to advance.</li>
+          <li><strong>Real-Time Machine Status Tracking:</strong> Provide clear visibility across workstations (Chassis, Engine, Cabin, Hydraulics, Wheels, Fluid Fill, Paint Shop).</li>
+          <li><strong>Closed-Loop Defect Lifecycle:</strong> Automatically flag defects when an inspection fails, track corrective repairs, and require formal reinspection signoff.</li>
+          <li><strong>Prevent Premature Completion:</strong> Ensure machines cannot be marked as completed without verified quality clearance.</li>
+          <li><strong>Analytics & Export:</strong> Deliver instantaneous pass rate metrics and CSV report exports for shop floor supervisors.</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Key Features & Workflow -->
+    <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 8px; padding: 20px; margin-bottom: 24px;">
+      <h4 style="font-size: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-list-check" style="color: #2563EB;"></i> Core Key Features
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        
+        <div style="background: #FFF; padding: 14px; border-radius: 6px; border: 1px solid var(--border-light);">
+          <strong style="color: var(--text-main); font-size: 13px; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-gauge-high" style="color: var(--cat-yellow-dark);"></i> Operations Dashboard
+          </strong>
+          <span style="font-size: 12px; color: var(--text-secondary);">
+            Dynamic counters, status breakdown chart, and pending inspection queues pulling live from SQLite.
+          </span>
+        </div>
+
+        <div style="background: #FFF; padding: 14px; border-radius: 6px; border: 1px solid var(--border-light);">
+          <strong style="color: var(--text-main); font-size: 13px; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-truck-monster" style="color: #2563EB;"></i> Machine Management
+          </strong>
+          <span style="font-size: 12px; color: var(--text-secondary);">
+            Full CRUD operations, automatic unique ID generation (<code>MQ-1001</code>), search, and status filters.
+          </span>
+        </div>
+
+        <div style="background: #FFF; padding: 14px; border-radius: 6px; border: 1px solid var(--border-light);">
+          <strong style="color: var(--text-main); font-size: 13px; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-route" style="color: #10B981;"></i> Visual Progress Workflow
+          </strong>
+          <span style="font-size: 12px; color: var(--text-secondary);">
+            5-stage interactive stepper: Assembly → Quality Gate → Rework → Reinspection → Completed.
+          </span>
+        </div>
+
+        <div style="background: #FFF; padding: 14px; border-radius: 6px; border: 1px solid var(--border-light);">
+          <strong style="color: var(--text-main); font-size: 13px; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-clipboard-check" style="color: #F59E0B;"></i> Quality Inspections
+          </strong>
+          <span style="font-size: 12px; color: var(--text-secondary);">
+            Failures mandate defect descriptions and automatically trigger rework orders and defect logs.
+          </span>
+        </div>
+
+        <div style="background: #FFF; padding: 14px; border-radius: 6px; border: 1px solid var(--border-light);">
+          <strong style="color: var(--text-main); font-size: 13px; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-screwdriver-wrench" style="color: #DC2626;"></i> Defect & Rework Management
+          </strong>
+          <span style="font-size: 12px; color: var(--text-secondary);">
+            Lifecycle tracking (Open → In Progress → Awaiting Reinspection → Resolved) with audit records.
+          </span>
+        </div>
+
+        <div style="background: #FFF; padding: 14px; border-radius: 6px; border: 1px solid var(--border-light);">
+          <strong style="color: var(--text-main); font-size: 13px; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-file-csv" style="color: #059669;"></i> Historical Reports & CSV Export
+          </strong>
+          <span style="font-size: 12px; color: var(--text-secondary);">
+            Filter by date, machine type, or quality result, and export audit files with one click.
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Technology Stack Specifications -->
+    <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 8px; padding: 20px;">
+      <h4 style="font-size: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-code" style="color: var(--cat-yellow-dark);"></i> Technology Stack
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+        <div style="background: #FFF; border: 1px solid var(--border-light); border-radius: 6px; padding: 12px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Frontend</div>
+          <div style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 4px;">HTML5, CSS3, Vanilla JS</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Native JavaScript <code>fetch()</code> API</div>
+        </div>
+
+        <div style="background: #FFF; border: 1px solid var(--border-light); border-radius: 6px; padding: 12px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Backend Framework</div>
+          <div style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 4px;">Python Flask 3.1</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">RESTful JSON API endpoints</div>
+        </div>
+
+        <div style="background: #FFF; border: 1px solid var(--border-light); border-radius: 6px; padding: 12px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Database</div>
+          <div style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 4px;">SQLite 3 (Persistent)</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Foreign key integrity & auto-seeding</div>
+        </div>
+
+        <div style="background: #FFF; border: 1px solid var(--border-light); border-radius: 6px; padding: 12px;">
+          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Visuals & Icons</div>
+          <div style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 4px;">Chart.js & Font Awesome 6</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Caterpillar-inspired industrial palette</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

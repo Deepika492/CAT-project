@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Machine Tracking | MQIST{% endblock %}
+{% block header_title %}Workstation & Status Tracking{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header-title">
+    <h3>Real-Time Workstation & Assembly Tracking</h3>
+    <p>Monitor shop floor progress across assembly lines and update workstation stages.</p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <button class="btn btn-secondary btn-sm" onclick="loadTrackingData()">
+      <i class="fa-solid fa-arrows-rotate"></i> Refresh Tracking
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Manufacturing Workflow Explanation Banner
+     ========================================================================== -->
+<div class="workflow-progress-box" style="margin-bottom: 28px;">
+  <div class="workflow-header">
+    <h5><i class="fa-solid fa-arrows-split-up-and-left"></i> Standard Manufacturing Quality Pipeline</h5>
+    <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Quality Gate Controlled</span>
+  </div>
+  <div class="workflow-steps-container">
+    <div class="workflow-step active">
+      <div class="workflow-step-circle"><i class="fa-solid fa-wrench"></i></div>
+      <div class="workflow-step-label">1. Assembly</div>
+      <div class="workflow-step-sub">Chassis, Engine, Hydraulics</div>
+    </div>
+    <div class="workflow-connector"></div>
+
+    <div class="workflow-step">
+      <div class="workflow-step-circle"><i class="fa-solid fa-clipboard-check"></i></div>
+      <div class="workflow-step-label">2. Quality Gate</div>
+      <div class="workflow-step-sub">Pre-Inspection Check</div>
+    </div>
+    <div class="workflow-connector"></div>
+
+    <div class="workflow-step">
+      <div class="workflow-step-circle"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+      <div class="workflow-step-label">3. Rework (If Fail)</div>
+      <div class="workflow-step-sub">Defect Correction</div>
+    </div>
+    <div class="workflow-connector"></div>
+
+    <div class="workflow-step">
+      <div class="workflow-step-circle"><i class="fa-solid fa-rotate-right"></i></div>
+      <div class="workflow-step-label">4. Reinspection</div>
+      <div class="workflow-step-sub">Torque/Pressure Retest</div>
+    </div>
+    <div class="workflow-connector"></div>
+
+    <div class="workflow-step">
+      <div class="workflow-step-circle"><i class="fa-solid fa-circle-check"></i></div>
+      <div class="workflow-step-label">5. Completed</div>
+      <div class="workflow-step-sub">Pre-Delivery Audit Pass</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Live Machines Tracking Grid
+     ========================================================================== -->
+<div id="trackingMachinesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px;">
+  <div class="empty-state" style="grid-column: 1 / -1;">
+    <i class="fa-solid fa-spinner fa-spin"></i>
+    <div>Loading tracking records...</div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Modal: Update Workstation and Status
+     ========================================================================== -->
+<div class="modal-overlay" id="updateStatusModal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h4><i class="fa-solid fa-arrows-rotate" style="color: var(--cat-yellow-dark);"></i> Update Machine Progress</h4>
+      <button class="modal-close-btn" onclick="closeModal('updateStatusModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="updateStatusForm" onsubmit="submitUpdateStatus(event)">
+      <div class="modal-body">
+        <input type="hidden" id="updateStatusMachineId">
+        <div style="background: #F8FAFC; border: 1px solid var(--border-light); padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+          <label style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Selected Machine</label>
+          <div id="updateStatusTitle" style="font-size: 15px; font-weight: 700; color: var(--text-main);"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Target Workstation <span class="required">*</span></label>
+          <select id="updateStatusWorkstation" class="form-control" required>
+            <option value="WS-01: Chassis & Frame Subassembly">WS-01: Chassis & Frame Subassembly</option>
+            <option value="WS-02: Engine & Cooling Pack Mounting">WS-02: Engine & Cooling Pack Mounting</option>
+            <option value="WS-03: Cabin & Electrical Harness">WS-03: Cabin & Electrical Harness</option>
+            <option value="WS-04: Hydraulic & Lift Arm Assembly">WS-04: Hydraulic & Lift Arm Assembly</option>
+            <option value="WS-05: Wheels & Final Drive">WS-05: Wheels & Final Drive</option>
+            <option value="WS-06: Fluid Fill & Road Test">WS-06: Fluid Fill & Road Test</option>
+            <option value="WS-07: Paint Shop & Pre-Delivery Audit">WS-07: Paint Shop & Pre-Delivery Audit</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Target Machine Status <span class="required">*</span></label>
+          <select id="updateStatusSelect" class="form-control" required>
+            <option value="In Progress">In Progress (Active Workstation Assembly)</option>
+            <option value="Pending Inspection">Pending Inspection (Queued at Quality Gate)</option>
+            <option value="Rework Required">Rework Required (Discrepancy / Action Item)</option>
+            <option value="Reinspection">Reinspection (Rectified, Awaiting Retest)</option>
+            <option value="Completed">Completed (Signed Off & Cleared)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Operator / Supervisor Name</label>
+          <input type="text" id="updateStatusUser" class="form-control" value="Line Supervisor" placeholder="e.g. Assembly Lead / Supervisor">
+        </div>
+
+        <div class="form-group">
+          <label>Reason / Transition Remarks</label>
+          <textarea id="updateStatusRemarks" class="form-control" rows="2" placeholder="e.g. Engine mounting completed; moving to hydraulic line for hose routing..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('updateStatusModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Status</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

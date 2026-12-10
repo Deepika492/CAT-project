@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Machine Management | MQIST{% endblock %}
+{% block header_title %}Machine Fleet Management{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header-title">
+    <h3>Plant Machines Registry</h3>
+    <p>Register, inspect, and track heavy machines across assembly line workstations.</p>
+  </div>
+  <div>
+    <button class="btn btn-primary" onclick="openAddMachineModal()">
+      <i class="fa-solid fa-plus"></i> Register Machine
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Filter & Search Bar
+     ========================================================================== -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <div class="search-input-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="machineSearchInput" placeholder="Search by Machine ID, Name, or Notes..." oninput="loadMachines()">
+    </div>
+
+    <div class="select-box">
+      <label for="machineStatusFilter">Status:</label>
+      <select id="machineStatusFilter" onchange="loadMachines()">
+        <option value="All">All Statuses</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Pending Inspection">Pending Inspection</option>
+        <option value="Rework Required">Rework Required</option>
+        <option value="Reinspection">Reinspection</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+
+    <div class="select-box">
+      <label for="machineTypeFilter">Type:</label>
+      <select id="machineTypeFilter" onchange="loadMachines()">
+        <option value="All">All Machine Types</option>
+        <option value="Skid Steer Loader (SSL)">Skid Steer Loader (SSL)</option>
+        <option value="Backhoe Loader (BHL)">Backhoe Loader (BHL)</option>
+        <option value="Hydraulic Excavator">Hydraulic Excavator</option>
+        <option value="Wheel Loader">Wheel Loader</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <button class="btn btn-secondary btn-sm" onclick="loadMachines()">
+      <i class="fa-solid fa-arrows-rotate"></i> Refresh List
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Machines Data Table
+     ========================================================================== -->
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Machine ID</th>
+        <th>Machine Description</th>
+        <th>Type</th>
+        <th>Current Workstation</th>
+        <th>Status</th>
+        <th>Registered On</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="machinesTableBody">
+      <tr>
+        <td colspan="7" class="empty-state">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <div>Loading machine records...</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Defect & Rework Management | MQIST{% endblock %}
+{% block header_title %}Defect Rectification & Rework{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header-title">
+    <h3>Defect & Rework Management</h3>
+    <p>Track defects flagged by quality gates, manage corrective actions, and log reinspection verifications.</p>
+  </div>
+  <div>
+    <button class="btn btn-secondary btn-sm" onclick="loadDefects()">
+      <i class="fa-solid fa-arrows-rotate"></i> Refresh Defects
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Filter & Search Bar
+     ========================================================================== -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <div class="search-input-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="defectSearchInput" placeholder="Search by Defect ID, Machine ID, Description, or Action..." oninput="loadDefects()">
+    </div>
+
+    <div class="select-box">
+      <label for="defectStatusFilter">Rework Status:</label>
+      <select id="defectStatusFilter" onchange="loadDefects()">
+        <option value="All">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Awaiting Reinspection">Awaiting Reinspection</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <button class="btn btn-primary btn-sm" onclick="openRecordInspectionModal()">
+      <i class="fa-solid fa-plus"></i> New Quality Gate
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Defects & Rework Table
+     ========================================================================== -->
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Defect ID</th>
+        <th>Machine Target</th>
+        <th>Defect Issue & Corrective Plan</th>
+        <th>Reported On</th>
+        <th>Rework Status</th>
+        <th>Reinspection Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="defectsTableBody">
+      <tr>
+        <td colspan="7" class="empty-state">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <div>Loading defect records...</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==========================================================================
+     Modal: Update Corrective Action & Rework Status
+     ========================================================================== -->
+<div class="modal-overlay" id="updateReworkModal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h4><i class="fa-solid fa-screwdriver-wrench" style="color: var(--cat-yellow-dark);"></i> Update Rework Status</h4>
+      <button class="modal-close-btn" onclick="closeModal('updateReworkModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="updateReworkForm" onsubmit="submitUpdateRework(event)">
+      <div class="modal-body">
+        <input type="hidden" id="reworkDefectId">
+        <div style="background: #F8FAFC; border: 1px solid var(--border-light); padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+          <label style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Defect Target</label>
+          <div id="reworkTitle" style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;"></div>
+          <div id="reworkDefectDesc" style="font-size: 12px; color: #DC2626;"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Corrective Action / Engineering Rectification <span class="required">*</span></label>
+          <textarea id="reworkCorrectiveAction" class="form-control" rows="3" placeholder="Describe the physical fix (e.g. replaced defective seal ring, torqued fasteners to specified 240 Nm, applied threadlock)..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Rework Status <span class="required">*</span></label>
+          <select id="reworkStatusSelect" class="form-control" required>
+            <option value="Open">Open (Pending technician assignment)</option>
+            <option value="In Progress">In Progress (Rectification underway)</option>
+            <option value="Awaiting Reinspection">Awaiting Reinspection (Fix complete, ready for QA check)</option>
+            <option value="Resolved">Resolved (Rectification verified)</option>
+          </select>
+          <small>Setting status to 'Awaiting Reinspection' automatically queues the machine for reinspection.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('updateReworkModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Rework Progress</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Modal: Record Reinspection Result
+     ========================================================================== -->
+<div class="modal-overlay" id="recordReinspectionModal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h4><i class="fa-solid fa-rotate-right" style="color: var(--cat-yellow-dark);"></i> Record Reinspection Result</h4>
+      <button class="modal-close-btn" onclick="closeModal('recordReinspectionModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="recordReinspectionForm" onsubmit="submitReinspection(event)">
+      <div class="modal-body">
+        <input type="hidden" id="reinspectDefectId">
+        <div style="background: #F8FAFC; border: 1px solid var(--border-light); padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+          <div id="reinspectTitle" style="font-size: 14px; font-weight: 700; color: var(--text-main);"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Reinspection Verification Result <span class="required">*</span></label>
+          <div class="radio-group-cards">
+            <label class="radio-card pass-selected">
+              <input type="radio" name="reinspect_result" id="reinspectResultPass" value="Pass" checked>
+              <div>
+                <strong style="color: #047857;"><i class="fa-solid fa-circle-check"></i> PASS</strong>
+                <div style="font-size: 11px; color: var(--text-muted);">Defect resolved properly. Machine cleared.</div>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="reinspect_result" id="reinspectResultFail" value="Fail">
+              <div>
+                <strong style="color: #B91C1C;"><i class="fa-solid fa-triangle-exclamation"></i> FAIL</strong>
+                <div style="font-size: 11px; color: var(--text-muted);">Issue persists. Returns machine to Rework.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>QA Inspector Name <span class="required">*</span></label>
+          <input type="text" id="reinspectInspector" class="form-control" placeholder="e.g. R. Suresh (Lead QA)" required>
+        </div>
+
+        <div class="form-group">
+          <label>Machine Status Upon Passing Reinspection</label>
+          <select id="reinspectTargetStatus" class="form-control">
+            <option value="Completed">Completed (Final clearance for shipment/loading)</option>
+            <option value="In Progress">In Progress (Moves forward to subsequent assembly stage)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Reinspection Audit Observations / Remarks</label>
+          <textarea id="reinspectRemarks" class="form-control" rows="2" placeholder="e.g. Re-torque verified at 240 Nm using calibrated torque wrench; torque seal marked yellow..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('recordReinspectionModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check-double"></i> Save Reinspection</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

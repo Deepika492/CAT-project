@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Inspection History & Reports | MQIST{% endblock %}
+{% block header_title %}Reports & Quality Metrics{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header-title">
+    <h3>Plant Quality Audit Reports & Analytics</h3>
+    <p>Comprehensive statistical breakdown of inspections, pass rates, and CSV data export.</p>
+  </div>
+  <div>
+    <button class="btn btn-primary" onclick="exportReportsCSV()">
+      <i class="fa-solid fa-file-csv"></i> Export CSV Report
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Report Summary Metric Cards
+     ========================================================================== -->
+<div class="metrics-grid">
+  <!-- Metric 1: Total Inspections -->
+  <div class="metric-card total">
+    <div class="metric-card-top">
+      <span class="metric-label">Total Inspections</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-clipboard-list"></i></div>
+    </div>
+    <div class="metric-value" id="repTotalInspections">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-database"></i> All recorded quality audits</div>
+  </div>
+
+  <!-- Metric 2: Passed Inspections -->
+  <div class="metric-card completed">
+    <div class="metric-card-top">
+      <span class="metric-label">Passed Inspections</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-circle-check"></i></div>
+    </div>
+    <div class="metric-value" id="repPassedInspections">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-check"></i> First-time & re-tested pass</div>
+  </div>
+
+  <!-- Metric 3: Failed Inspections -->
+  <div class="metric-card rework">
+    <div class="metric-card-top">
+      <span class="metric-label">Failed Inspections</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    </div>
+    <div class="metric-value" id="repFailedInspections">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-xmark"></i> Flagged for rework</div>
+  </div>
+
+  <!-- Metric 4: Open Defects -->
+  <div class="metric-card pending">
+    <div class="metric-card-top">
+      <span class="metric-label">Active Defects</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+    </div>
+    <div class="metric-value" id="repOpenDefects">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-clock"></i> Open or awaiting recheck</div>
+  </div>
+
+  <!-- Metric 5: Pass Rate Percentage -->
+  <div class="metric-card in-progress">
+    <div class="metric-card-top">
+      <span class="metric-label">Quality Pass Rate</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-percent"></i></div>
+    </div>
+    <div class="metric-value" id="repPassRate">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-arrow-trend-up"></i> First-pass compliance</div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Filter Bar for Reports Table
+     ========================================================================== -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <div class="select-box">
+      <label for="reportResultFilter">Result:</label>
+      <select id="reportResultFilter" onchange="loadReportsTable()">
+        <option value="All">All Results</option>
+        <option value="Pass">Pass Only</option>
+        <option value="Fail">Fail Only</option>
+      </select>
+    </div>
+
+    <div class="select-box">
+      <label for="reportTypeFilter">Machine Type:</label>
+      <select id="reportTypeFilter" onchange="loadReportsTable()">
+        <option value="All">All Machine Types</option>
+        <option value="Skid Steer Loader (SSL)">Skid Steer Loader (SSL)</option>
+        <option value="Backhoe Loader (BHL)">Backhoe Loader (BHL)</option>
+        <option value="Hydraulic Excavator">Hydraulic Excavator</option>
+        <option value="Wheel Loader">Wheel Loader</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="select-box">
+      <label for="reportFromDate">From Date:</label>
+      <input type="date" id="reportFromDate" class="form-control" onchange="loadReportsTable()">
+    </div>
+
+    <div class="select-box">
+      <label for="reportToDate">To Date:</label>
+      <input type="date" id="reportToDate" class="form-control" onchange="loadReportsTable()">
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <button class="btn btn-secondary btn-sm" onclick="loadReports()">
+      <i class="fa-solid fa-arrows-rotate"></i> Reset Filters
+    </button>
+    <button class="btn btn-primary btn-sm" onclick="exportReportsCSV()">
+      <i class="fa-solid fa-download"></i> Download CSV
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Report Historical Inspections Table
+     ========================================================================== -->
+<div class="card">
+  <div class="card-header">
+    <h4><i class="fa-solid fa-table-list" style="color: var(--cat-yellow-dark);"></i> Historical Quality Audit Ledger</h4>
+    <span style="font-size: 11px; color: var(--text-muted);">Real SQLite Data Records</span>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    <div class="table-responsive" style="border: none;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Inspection ID</th>
+            <th>Machine ID</th>
+            <th>Machine Type</th>
+            <th>Workstation</th>
+            <th>Date</th>
+            <th>Result</th>
+            <th>Inspector Name</th>
+          </tr>
+        </thead>
+        <tbody id="reportsTableBody">
+          <tr><td colspan="7" class="empty-state">Loading reports data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MQIST - Manufacturing Quality Inspection & Status Tracking{% endblock %}</title>
+  
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Industrial Theme CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ======================================================================
+         Sidebar Navigation
+         ====================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+        <div class="brand-text">
+          <h1>MQ<span>IST</span></h1>
+          <p>Manufacturing Tracking</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Operations</div>
+        
+        <a href="/" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/machines" class="nav-item {% if active_page == 'machines' %}active{% endif %}">
+          <i class="fa-solid fa-truck-monster"></i>
+          <span>Machine Management</span>
+        </a>
+
+        <a href="/tracking" class="nav-item {% if active_page == 'tracking' %}active{% endif %}">
+          <i class="fa-solid fa-bars-progress"></i>
+          <span>Machine Tracking</span>
+        </a>
+
+        <div class="nav-section-title" style="margin-top: 14px;">Quality Assurance</div>
+
+        <a href="/inspections" class="nav-item {% if active_page == 'inspections' %}active{% endif %}">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>Quality Inspection</span>
+        </a>
+
+        <a href="/defects" class="nav-item {% if active_page == 'defects' %}active{% endif %}">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          <span>Defect & Rework</span>
+        </a>
+
+        <div class="nav-section-title" style="margin-top: 14px;">Analytics & System</div>
+
+        <a href="/reports" class="nav-item {% if active_page == 'reports' %}active{% endif %}">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Inspection Reports</span>
+        </a>
+
+        <a href="/about" class="nav-item {% if active_page == 'about' %}active{% endif %}">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About Project</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="academic-badge">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <div>
+            <strong>Academic Project</strong>
+            <span>Inspired by Training</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 10px; font-size: 11px;" onclick="openModal('resetDemoModal')">
+          <i class="fa-solid fa-database"></i> Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         Main Application Wrapper
+         ====================================================================== -->
+    <div class="main-wrapper">
+      
+      <!-- Top Application Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuToggle">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="header-title-box">
+            <h2>
+              {% block header_title %}Manufacturing Quality & Tracking System{% endblock %}
+              <span class="system-pill">Online & SQLite Connected</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="clock-display">
+            <i class="fa-regular fa-clock"></i>
+            <span id="liveClock">Loading time...</span>
+          </div>
+
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="openAddMachineModal()">
+              <i class="fa-solid fa-plus"></i> Add Machine
+            </button>
+            <button class="btn btn-dark" onclick="openRecordInspectionModal()">
+              <i class="fa-solid fa-clipboard-check"></i> Record Inspection
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body Content Block -->
+      <main class="content-body">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+  </div>
+
+  <!-- ======================================================================
+       Global Modals
+       ====================================================================== -->
+
+  <!-- Modal 1: Add New Machine -->
+  <div class="modal-overlay" id="addMachineModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-tractor" style="color: var(--cat-yellow-dark);"></i> Register New Machine</h4>
+        <button class="modal-close-btn" onclick="closeModal('addMachineModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="addMachineForm" onsubmit="submitAddMachine(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Machine ID <span class="required">*</span></label>
+              <input type="text" id="addMachineId" class="form-control" placeholder="MQ-1011" required>
+              <small>Auto-generated unique identifier</small>
+            </div>
+            <div class="form-group">
+              <label>Machine Type <span class="required">*</span></label>
+              <select id="addMachineType" class="form-control" required>
+                <option value="Skid Steer Loader (SSL)">Skid Steer Loader (SSL)</option>
+                <option value="Backhoe Loader (BHL)">Backhoe Loader (BHL)</option>
+                <option value="Hydraulic Excavator">Hydraulic Excavator</option>
+                <option value="Wheel Loader">Wheel Loader</option>
+                <option value="Other">Other Machine</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Machine Name / Model Description <span class="required">*</span></label>
+            <input type="text" id="addMachineName" class="form-control" placeholder="e.g. SSL 226D3 (Delta Line C)" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Initial Workstation <span class="required">*</span></label>
+              <select id="addMachineWorkstation" class="form-control" required>
+                <option value="WS-01: Chassis & Frame Subassembly">WS-01: Chassis & Frame Subassembly</option>
+                <option value="WS-02: Engine & Cooling Pack Mounting">WS-02: Engine & Cooling Pack Mounting</option>
+                <option value="WS-03: Cabin & Electrical Harness">WS-03: Cabin & Electrical Harness</option>
+                <option value="WS-04: Hydraulic & Lift Arm Assembly">WS-04: Hydraulic & Lift Arm Assembly</option>
+                <option value="WS-05: Wheels & Final Drive">WS-05: Wheels & Final Drive</option>
+                <option value="WS-06: Fluid Fill & Road Test">WS-06: Fluid Fill & Road Test</option>
+                <option value="WS-07: Paint Shop & Pre-Delivery Audit">WS-07: Paint Shop & Pre-Delivery Audit</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Initial Status <span class="required">*</span></label>
+              <select id="addMachineStatus" class="form-control" required>
+                <option value="In Progress">In Progress</option>
+                <option value="Pending Inspection">Pending Inspection</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Registration Date</label>
+            <input type="date" id="addMachineDate" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label>Engineering Notes / Remarks</label>
+            <textarea id="addMachineNotes" class="form-control" rows="2" placeholder="Optional subassembly notes, build batch, or production line..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('addMachineModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Register Machine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Record Inspection -->
+  <div class="modal-overlay" id="recordInspectionModal">
+    <div class="modal-container modal-lg">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-clipboard-check" style="color: var(--cat-yellow-dark);"></i> Quality Gate Inspection Record</h4>
+        <button class="modal-close-btn" onclick="closeModal('recordInspectionModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="recordInspectionForm" onsubmit="submitRecordInspection(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Select Machine <span class="required">*</span></label>
+              <select id="inspMachineSelect" class="form-control" required>
+                <option value="">Loading machines...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Inspection Workstation <span class="required">*</span></label>
+              <select id="inspWorkstation" class="form-control" required>
+                <option value="WS-01: Chassis & Frame Subassembly">WS-01: Chassis & Frame Subassembly</option>
+                <option value="WS-02: Engine & Cooling Pack Mounting">WS-02: Engine & Cooling Pack Mounting</option>
+                <option value="WS-03: Cabin & Electrical Harness">WS-03: Cabin & Electrical Harness</option>
+                <option value="WS-04: Hydraulic & Lift Arm Assembly">WS-04: Hydraulic & Lift Arm Assembly</option>
+                <option value="WS-05: Wheels & Final Drive">WS-05: Wheels & Final Drive</option>
+                <option value="WS-06: Fluid Fill & Road Test">WS-06: Fluid Fill & Road Test</option>
+                <option value="WS-07: Paint Shop & Pre-Delivery Audit">WS-07: Paint Shop & Pre-Delivery Audit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Inspection Date <span class="required">*</span></label>
+              <input type="date" id="inspDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>Inspector Name <span class="required">*</span></label>
+              <input type="text" id="inspInspectorName" class="form-control" placeholder="e.g. R. Suresh (Lead QA)" required>
+            </div>
+          </div>
+
+          <!-- Result Selection -->
+          <div class="form-group">
+            <label>Inspection Result <span class="required">*</span></label>
+            <div class="radio-group-cards">
+              <label class="radio-card pass-selected" id="radioCardPass" onclick="setInspectionResultUI('Pass')">
+                <input type="radio" name="inspection_result" id="inspRadioPass" value="Pass" checked>
+                <div>
+                  <strong style="color: #047857;"><i class="fa-solid fa-circle-check"></i> PASS</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">Meets all manufacturing tolerances & checklist.</div>
+                </div>
+              </label>
+
+              <label class="radio-card" id="radioCardFail" onclick="setInspectionResultUI('Fail')">
+                <input type="radio" name="inspection_result" id="inspRadioFail" value="Fail">
+                <div>
+                  <strong style="color: #B91C1C;"><i class="fa-solid fa-triangle-exclamation"></i> FAIL</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">Discrepancy detected. Auto-generates defect record.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Section shown if FAIL -->
+          <div id="inspDefectDetailsSection" style="display: none; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+            <div style="font-weight: 700; color: #B91C1C; margin-bottom: 10px; font-size: 13px;">
+              <i class="fa-solid fa-triangle-exclamation"></i> Defect Details (Mandatory on Failure)
+            </div>
+            <div class="form-group">
+              <label>Defect Description <span class="required">*</span></label>
+              <textarea id="inspDefectDesc" class="form-control" rows="2" placeholder="Describe the defect (e.g. Hydraulic leak at lift port, bolt torque under 200 Nm, paint run)..."></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>Prescribed Corrective Action</label>
+              <input type="text" id="inspCorrectiveAction" class="form-control" placeholder="e.g. Retorque to 240 Nm, replace seal ring and dry-wipe pressure test">
+            </div>
+          </div>
+
+          <!-- Section shown if PASS -->
+          <div id="inspPostPassSection" class="form-group">
+            <label>Machine Status Upon Passing Quality Gate</label>
+            <select id="inspPostPassStatus" class="form-control">
+              <option value="Completed">Mark as Completed (Final Gate / Ready for Dispatch)</option>
+              <option value="In Progress">Keep In Progress (Proceeds to Next Assembly Station)</option>
+              <option value="Pending Inspection">Pending Inspection (Transfers to Subsequent Gate)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Additional Inspection Remarks</label>
+            <textarea id="inspRemarks" class="form-control" rows="2" placeholder="Torque readings, pressure test parameters, or cosmetic audit observations..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('recordInspectionModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check-double"></i> Save Inspection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Machine Full Details & Visual Workflow -->
+  <div class="modal-overlay" id="machineDetailModal">
+    <div class="modal-container modal-lg">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-truck-monster" style="color: var(--cat-yellow-dark);"></i> Machine Detailed Lifecycle</h4>
+        <button class="modal-close-btn" onclick="closeModal('machineDetailModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Visual Workflow Component -->
+        <div class="workflow-progress-box">
+          <div class="workflow-header">
+            <h5><i class="fa-solid fa-route"></i> Manufacturing Progress Flow</h5>
+            <span id="detailStatusBadge"></span>
+          </div>
+
+          <div class="workflow-steps-container">
+            <div class="workflow-step" id="wfStep1">
+              <div class="workflow-step-circle">1</div>
+              <div class="workflow-step-label">Assembly</div>
+              <div class="workflow-step-sub">Workstation Build</div>
+            </div>
+            <div class="workflow-connector"></div>
+
+            <div class="workflow-step" id="wfStep2">
+              <div class="workflow-step-circle">2</div>
+              <div class="workflow-step-label">Quality Gate</div>
+              <div class="workflow-step-sub">Inspection Audit</div>
+            </div>
+            <div class="workflow-connector"></div>
+
+            <div class="workflow-step" id="wfStep3">
+              <div class="workflow-step-circle">3</div>
+              <div class="workflow-step-label">Rework</div>
+              <div class="workflow-step-sub">Fix Defect</div>
+            </div>
+            <div class="workflow-connector"></div>
+
+            <div class="workflow-step" id="wfStep4">
+              <div class="workflow-step-circle">4</div>
+              <div class="workflow-step-label">Reinspection</div>
+              <div class="workflow-step-sub">Verify Rectification</div>
+            </div>
+            <div class="workflow-connector"></div>
+
+            <div class="workflow-step" id="wfStep5">
+              <div class="workflow-step-circle">5</div>
+              <div class="workflow-step-label">Completed</div>
+              <div class="workflow-step-sub">Passed & Cleared</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Machine Specifications Grid -->
+        <div class="detail-item-grid">
+          <div class="detail-item">
+            <label>Machine ID</label>
+            <span id="detailMachineId" class="machine-id-tag"></span>
+          </div>
+          <div class="detail-item">
+            <label>Machine Name / Model</label>
+            <span id="detailMachineName"></span>
+          </div>
+          <div class="detail-item">
+            <label>Machine Type</label>
+            <span id="detailMachineType"></span>
+          </div>
+          <div class="detail-item">
+            <label>Current Workstation</label>
+            <span id="detailWorkstation"></span>
+          </div>
+          <div class="detail-item">
+            <label>Registration Date</label>
+            <span id="detailRegDate"></span>
+          </div>
+          <div class="detail-item">
+            <label>Last Updated</label>
+            <span id="detailLastUpdated"></span>
+          </div>
+          <div class="detail-item" style="grid-column: 1 / -1;">
+            <label>Notes / Observations</label>
+            <span id="detailNotes"></span>
+          </div>
+        </div>
+
+        <!-- Related Inspections -->
+        <div style="margin-bottom: 20px;">
+          <h5 style="font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-clipboard-list" style="color: var(--cat-yellow-dark);"></i> Inspection Records
+          </h5>
+          <div id="detailInspectionsList"></div>
+        </div>
+
+        <!-- Related Defects -->
+        <div style="margin-bottom: 20px;">
+          <h5 style="font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #DC2626;"></i> Defects & Corrective Actions
+          </h5>
+          <div id="detailDefectsList"></div>
+        </div>
+
+        <!-- Status Change Timeline -->
+        <div>
+          <h5 style="font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: #2563EB;"></i> Audit Trail & Status History
+          </h5>
+          <div class="timeline-list" id="detailHistoryTimeline"></div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('machineDetailModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Edit Machine -->
+  <div class="modal-overlay" id="editMachineModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-pen-to-square" style="color: var(--cat-yellow-dark);"></i> Edit Machine Details</h4>
+        <button class="modal-close-btn" onclick="closeModal('editMachineModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="editMachineForm" onsubmit="submitEditMachine(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editMachineId">
+          <div class="form-group">
+            <label>Machine Name <span class="required">*</span></label>
+            <input type="text" id="editMachineName" class="form-control" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Machine Type <span class="required">*</span></label>
+              <select id="editMachineType" class="form-control" required>
+                <option value="Skid Steer Loader (SSL)">Skid Steer Loader (SSL)</option>
+                <option value="Backhoe Loader (BHL)">Backhoe Loader (BHL)</option>
+                <option value="Hydraulic Excavator">Hydraulic Excavator</option>
+                <option value="Wheel Loader">Wheel Loader</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Status <span class="required">*</span></label>
+              <select id="editMachineStatus" class="form-control" required>
+                <option value="In Progress">In Progress</option>
+                <option value="Pending Inspection">Pending Inspection</option>
+                <option value="Rework Required">Rework Required</option>
+                <option value="Reinspection">Reinspection</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Current Workstation <span class="required">*</span></label>
+            <select id="editMachineWorkstation" class="form-control" required>
+              <option value="WS-01: Chassis & Frame Subassembly">WS-01: Chassis & Frame Subassembly</option>
+              <option value="WS-02: Engine & Cooling Pack Mounting">WS-02: Engine & Cooling Pack Mounting</option>
+              <option value="WS-03: Cabin & Electrical Harness">WS-03: Cabin & Electrical Harness</option>
+              <option value="WS-04: Hydraulic & Lift Arm Assembly">WS-04: Hydraulic & Lift Arm Assembly</option>
+              <option value="WS-05: Wheels & Final Drive">WS-05: Wheels & Final Drive</option>
+              <option value="WS-06: Fluid Fill & Road Test">WS-06: Fluid Fill & Road Test</option>
+              <option value="WS-07: Paint Shop & Pre-Delivery Audit">WS-07: Paint Shop & Pre-Delivery Audit</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="editMachineNotes" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('editMachineModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Update Machine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Delete Machine Confirmation -->
+  <div class="modal-overlay" id="deleteMachineConfirmModal">
+    <div class="modal-container" style="max-width: 440px;">
+      <div class="modal-header">
+        <h4 style="color: #DC2626;"><i class="fa-solid fa-triangle-exclamation"></i> Confirm Deletion</h4>
+        <button class="modal-close-btn" onclick="closeModal('deleteMachineConfirmModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 12px; font-size: 13px;">Are you sure you want to delete this machine?</p>
+        <div style="background: #FEE2E2; border: 1px solid #FECACA; padding: 12px; border-radius: 6px; font-weight: 600; color: #991B1B; margin-bottom: 12px;" id="deleteMachineTargetName"></div>
+        <small style="color: var(--text-muted); display: block;">This will permanently remove the machine, its inspection history, and defect records from the SQLite database.</small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('deleteMachineConfirmModal')">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="executeDeleteMachine()"><i class="fa-solid fa-trash"></i> Yes, Delete Machine</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Reset Demo Data -->
+  <div class="modal-overlay" id="resetDemoModal">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h4><i class="fa-solid fa-database" style="color: var(--cat-yellow-dark);"></i> Reset Demo Data</h4>
+        <button class="modal-close-btn" onclick="closeModal('resetDemoModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; margin-bottom: 14px;">Select how you would like to reset the database records:</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn btn-secondary" style="justify-content: flex-start; text-align: left; padding: 12px;" onclick="triggerDemoReset(true)">
+            <i class="fa-solid fa-recycle" style="color: #2563EB; font-size: 18px;"></i>
+            <div>
+              <strong>Reset Only Demo Records</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Re-seeds standard demo machines while keeping records you manually added.</div>
+            </div>
+          </button>
+
+          <button class="btn btn-secondary" style="justify-content: flex-start; text-align: left; padding: 12px; border-color: #FECACA;" onclick="triggerDemoReset(false)">
+            <i class="fa-solid fa-rotate-left" style="color: #DC2626; font-size: 18px;"></i>
+            <div>
+              <strong>Full Clean Reset</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Purges all current entries and restores the 10 demo machines, 11 inspections, and 4 defects.</div>
+            </div>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('resetDemoModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Core JavaScript -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

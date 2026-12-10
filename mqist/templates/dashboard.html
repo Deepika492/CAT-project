@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | MQIST Manufacturing Quality Tracking{% endblock %}
+{% block header_title %}Operations Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header-title">
+    <h3>Plant Assembly & Quality Control Overview</h3>
+    <p>Live status distribution, upcoming inspection queues, and defect tracking metrics.</p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <button class="btn btn-secondary btn-sm" onclick="loadDashboard()">
+      <i class="fa-solid fa-arrows-rotate"></i> Refresh
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Top 5 Summary Metrics Cards
+     ========================================================================== -->
+<div class="metrics-grid">
+  <!-- Card 1: Total Machines -->
+  <div class="metric-card total">
+    <div class="metric-card-top">
+      <span class="metric-label">Total Machines</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-tractor"></i></div>
+    </div>
+    <div class="metric-value" id="dashTotalMachines">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-layer-group"></i> Active plant registry</div>
+  </div>
+
+  <!-- Card 2: In Progress -->
+  <div class="metric-card in-progress">
+    <div class="metric-card-top">
+      <span class="metric-label">In Progress</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-gears"></i></div>
+    </div>
+    <div class="metric-value" id="dashInProgress">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-wrench"></i> Active workstation assembly</div>
+  </div>
+
+  <!-- Card 3: Pending Inspection -->
+  <div class="metric-card pending">
+    <div class="metric-card-top">
+      <span class="metric-label">Pending Inspection</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-clock"></i></div>
+    </div>
+    <div class="metric-value" id="dashPendingInspection">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-hourglass-half"></i> Quality gate queue</div>
+  </div>
+
+  <!-- Card 4: Rework Required -->
+  <div class="metric-card rework">
+    <div class="metric-card-top">
+      <span class="metric-label">Rework Required</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    </div>
+    <div class="metric-value" id="dashReworkRequired">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-circle-exclamation"></i> Action item flagged</div>
+  </div>
+
+  <!-- Card 5: Completed -->
+  <div class="metric-card completed">
+    <div class="metric-card-top">
+      <span class="metric-label">Completed</span>
+      <div class="metric-icon-box"><i class="fa-solid fa-circle-check"></i></div>
+    </div>
+    <div class="metric-value" id="dashCompleted">--</div>
+    <div class="metric-footnote"><i class="fa-solid fa-check-double"></i> Ready for dispatch</div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Charts Grid (Status Distribution & Machine Breakdown)
+     ========================================================================== -->
+<div class="dashboard-grid-2col">
+  <!-- Chart 1: Status Distribution Doughnut -->
+  <div class="card">
+    <div class="card-header">
+      <h4><i class="fa-solid fa-chart-pie" style="color: var(--cat-yellow-dark);"></i> Machine Status Distribution</h4>
+      <span style="font-size: 11px; color: var(--text-muted);">Real-time</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="statusDistributionChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 2: Machine Breakdown Bar -->
+  <div class="card">
+    <div class="card-header">
+      <h4><i class="fa-solid fa-chart-column" style="color: #2563EB;"></i> Machine Type Portfolio</h4>
+      <span style="font-size: 11px; color: var(--text-muted);">SSL, BHL & Heavy</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="machineTypeChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Bottom Grid: Pending Inspections & Recent Inspection Records
+     ========================================================================== -->
+<div class="dashboard-grid-3col">
+  <!-- Recent Inspections Table -->
+  <div class="card">
+    <div class="card-header">
+      <h4><i class="fa-solid fa-clipboard-check" style="color: #10B981;"></i> Recent Quality Gate Inspections</h4>
+      <a href="/inspections" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-responsive" style="border: none;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Inspection ID</th>
+              <th>Machine</th>
+              <th>Workstation</th>
+              <th>Result</th>
+              <th>Inspector</th>
+            </tr>
+          </thead>
+          <tbody id="dashRecentInspectionsBody">
+            <tr><td colspan="5" class="empty-state">Loading recent inspections...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Quality Gate Queue -->
+  <div class="card">
+    <div class="card-header">
+      <h4><i class="fa-solid fa-clock-rotate-left" style="color: #F59E0B;"></i> Pending Quality Gate</h4>
+      <a href="/tracking" class="btn btn-secondary btn-sm">Tracking</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-responsive" style="border: none;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Machine</th>
+              <th>Type</th>
+              <th>Workstation</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="dashPendingMachinesBody">
+            <tr><td colspan="4" class="empty-state">Loading pending machines...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
